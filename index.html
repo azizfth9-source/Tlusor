@@ -96,7 +96,7 @@ async function simpan(){
   if(S.busy)return;S.busy=1;$('#go').disabled=true;
   const P={cid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),waktu:new Date().toISOString(),items:S.cart,kategori:S.kat,catatan:S.cat,pelanggan:S.pel?S.pel.ID:'',poin:S.pel?(S.poinPakai||0):0,bayar:S.bayar.map(b=>({metode:b.metode,jumlah:+b.jumlah||0}))};
   const loc=localReceipt(P);
-  try{const r=await api('saveOrderQ',P);
+  try{const r=await api('saveOrderQ2',P);
     S.last=r;r.catatan=P.catatan;S.cart=[];S.cat='';S.bayar=[];S.pel=null;S.poinPakai=0;loadCust();S.sheet={t:'sukses'};toast('Transaksi tersimpan \u2713');
   }catch(e){
     if(e.offline){qSet(qGet().concat([{cid:P.cid,P,u:S.user.username,nama:S.user.nama,ts:Date.now(),total:loc.total,ket:loc.items.map(i=>i.qty+'x '+i.menu).join(', ')}]));S.last=loc;S.cart=[];S.cat='';S.bayar=[];S.pel=null;S.poinPakai=0;S.sheet={t:'sukses'};toast('Offline: transaksi disimpan di HP')}
@@ -323,7 +323,7 @@ function localReceipt(P){const ks=katSel(),items=P.items.map(i=>({menu:i.menu,uk
 async function sinkron(manual){
   if(syncing||!S.token||!S.user||!navigator.onLine)return;syncing=true;let ok=0;
   try{for(const it of qGet()){if(it.u!==S.user.username)continue;if(it.err&&!manual)continue;
-    try{await api('saveOrderQ',it.P);qSet(qGet().filter(x=>x.cid!==it.cid));ok++}
+    try{await api('saveOrderQ2',it.P);qSet(qGet().filter(x=>x.cid!==it.cid));ok++}
     catch(e){if(e.offline)break;const a=qGet(),x=a.find(y=>y.cid===it.cid);if(x){x.err=e.message;qSet(a)}}}}
   finally{syncing=false}
   if(ok)toast(ok+' transaksi offline terkirim \u2713');render()}
